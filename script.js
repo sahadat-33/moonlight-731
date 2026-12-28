@@ -79,7 +79,7 @@ function playMidnightChime() {}
 const TARGET_PASSCODE = "0110"; // 4-digit passcode
 
 const SHINCHAN_GIFS = {
-  ask: "assets/shinchan-birthday.png",
+  ask: "assets/shinchan-birthday.webp",
   wrong: "assets/shinchan-wrong.png"
 };
 
@@ -133,6 +133,7 @@ function submitBirthdayDate() {
 
   if (enteredDigits === TARGET_PASSCODE) {
     if (navigator.vibrate) navigator.vibrate([40, 40, 90]);
+    idlePreload();
     // Correct Passcode (0110) - Directly transition to the Surprise Question Screen
     const danceGif = document.getElementById('dance-gif');
     if (danceGif) {
@@ -230,9 +231,9 @@ function triggerElementAnim(el, animClass) {
 }
 
 /* ─── SURPRISE CHOICE INTERACTION (YES / NO) ─── */
-const DANCE_GIF_URL = "assets/shinchan-dance.gif";
+const DANCE_GIF_URL = "assets/shinchan-dance.webp";
 const PLEADING_GIF_URL = "assets/shinchan-pleading.gif";
-const EXCITED_GIF_URL = "assets/shinchan-excited.gif";
+const EXCITED_GIF_URL = "assets/shinchan-excited.webp";
 
 function handleChoice(choice) {
   const danceGif = document.getElementById('dance-gif');
@@ -320,6 +321,7 @@ function handleExcitedChoice() {
 
 /* ─── CLOTHESLINE HANGING MEMORIES GALLERY (MATCHING REFERENCE IMAGE 2) ─── */
 function openMemoriesModal() {
+  hydrateLazyImages(document.getElementById('memories-modal'));
   launchConfetti();
   const modal = document.getElementById('memories-modal');
   if (modal) {
@@ -693,6 +695,7 @@ function startLetterTypewriter() {
 
 let envelopeOpened = false;
 function openLetterModal() {
+  hydrateLazyImages(document.getElementById('letter-modal'));
   launchConfetti();
   const modal = document.getElementById('letter-modal');
   if (modal) {
@@ -996,3 +999,18 @@ document.addEventListener('DOMContentLoaded', () => {
     launchConfetti();
   });
 });
+
+/* ─── SPEED: hydrate lazy images + idle-preload next screens ─── */
+function hydrateLazyImages(scope) {
+  document.querySelectorAll('img[data-lazy-src]').forEach(img => {
+    if (!scope || scope.contains(img)) { img.src = img.dataset.lazySrc; img.removeAttribute('data-lazy-src'); }
+  });
+}
+function idlePreload() {
+  const run = () => {
+    hydrateLazyImages(document);
+    [FLIPBOOK_PAGES[0], 'assets/film-poster.jpg'].forEach(src => { const i = new Image(); i.src = src; });
+  };
+  if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 2500 });
+  else setTimeout(run, 1200);
+}
