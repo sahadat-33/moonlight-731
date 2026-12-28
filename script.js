@@ -33,6 +33,20 @@
   });
 })();
 
+/* ─── PAGE 1 GOLD DUST ─── */
+(function createGoldDust() {
+  const wrap = document.getElementById('gold-dust');
+  if (!wrap) return;
+  const count = window.innerWidth < 768 ? 18 : 30;
+  for (let i = 0; i < count; i++) {
+    const d = document.createElement('span');
+    d.className = 'gold-dust-dot';
+    const sz = Math.random() * 5 + 3;
+    d.style.cssText = `width:${sz}px;height:${sz}px;left:${8 + Math.random()*84}%;top:${6 + Math.random()*82}%;--gd-d:${5 + Math.random()*5}s;--gd-delay:-${Math.random()*7}s;`;
+    wrap.appendChild(d);
+  }
+})();
+
 /* ─── AUDIO MUTED (PER USER REQUEST) ─── */
 function playTick() {}
 function playKeyClick() {}
@@ -43,8 +57,8 @@ function playMidnightChime() {}
   const bg = document.getElementById('bg-ambient');
   if (!bg) return;
   const small = window.innerWidth < 768;
-  const moteCount = small ? 4 : 8;
-  const petalCount = small ? 4 : 8;
+  const moteCount = small ? 3 : 8;
+  const petalCount = small ? 3 : 8;
   for (let i = 0; i < moteCount; i++) {
     const m = document.createElement('div');
     m.className = 'candle-mote';
@@ -118,6 +132,7 @@ function submitBirthdayDate() {
   }
 
   if (enteredDigits === TARGET_PASSCODE) {
+    if (navigator.vibrate) navigator.vibrate([40, 40, 90]);
     // Correct Passcode (0110) - Directly transition to the Surprise Question Screen
     const danceGif = document.getElementById('dance-gif');
     if (danceGif) {
@@ -169,6 +184,7 @@ function submitBirthdayDate() {
     }
     launchConfetti();
   } else {
+    if (navigator.vibrate) navigator.vibrate(130);
     // Wrong Passcode
     img.src = SHINCHAN_GIFS.wrong;
     txt.textContent = "Oops! Wrong Passcode! Try again, cutie! 🥺";
@@ -332,14 +348,60 @@ function scrollClothesline(direction) {
   }
 }
 
+let lightboxIndex = 0;
+function memoryItems() {
+  return Array.from(document.querySelectorAll('.hanging-polaroid-item'));
+}
+function showLightboxPhoto() {
+  const items = memoryItems();
+  if (!items.length) return;
+  lightboxIndex = (lightboxIndex + items.length) % items.length;
+  const item = items[lightboxIndex];
+  const img = item.querySelector('img');
+  const cap = item.querySelector('.photo-caption-tag');
+  const lbImg = document.getElementById('lightbox-img');
+  const lbCap = document.getElementById('lightbox-caption');
+  if (lbImg && img) { lbImg.src = img.src; lbImg.alt = img.alt || 'Memory photo'; }
+  if (lbCap) lbCap.textContent = cap ? cap.textContent : '';
+}
+function openPhotoLightbox(index) {
+  lightboxIndex = index;
+  showLightboxPhoto();
+  const lb = document.getElementById('photo-lightbox');
+  if (lb) lb.classList.remove('hidden');
+  if (navigator.vibrate) navigator.vibrate(25);
+}
+function closePhotoLightbox() {
+  const lb = document.getElementById('photo-lightbox');
+  if (lb) lb.classList.add('hidden');
+}
+function stepPhotoLightbox(dir, e) {
+  if (e) e.stopPropagation();
+  lightboxIndex += dir;
+  showLightboxPhoto();
+}
+function handleLightboxClick(e) {
+  if (e.target.id === 'photo-lightbox') closePhotoLightbox();
+}
 function focusHangingPhoto(el) {
   if (!el) return;
-  launchConfetti();
   el.classList.add('active-sway');
-  setTimeout(() => {
-    el.classList.remove('active-sway');
-  }, 1200);
+  setTimeout(() => el.classList.remove('active-sway'), 1200);
+  openPhotoLightbox(memoryItems().indexOf(el));
 }
+/* Swipe inside the lightbox */
+(function initLightboxSwipe() {
+  const lb = document.getElementById('photo-lightbox');
+  if (!lb) return;
+  let startX = null;
+  lb.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+  lb.addEventListener('touchend', e => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 45) stepPhotoLightbox(dx < 0 ? 1 : -1);
+    startX = null;
+  }, { passive: true });
+})();
 
 /* ─── MAKE A WISH: BIRTHDAY CAKE (BOX 2) ─── */
 let isWishMade = false;
@@ -362,6 +424,8 @@ function blowCandle(num, e) {
   const flame = document.getElementById(`flame-${num}`);
   if (flame && !flame.classList.contains('extinguished')) {
     flame.classList.add('extinguished');
+    const smoke = document.getElementById(`smoke-${num}`);
+    if (smoke) smoke.classList.add('show');
     blownCandlesCount++;
     if (blownCandlesCount >= 7) setTimeout(makeCakeWish, 300);
   }
@@ -374,8 +438,13 @@ function makeCakeWish(e) {
   // Extinguish all 7 candles
   for (let i = 1; i <= 7; i++) {
     const flame = document.getElementById(`flame-${i}`);
-    if (flame) flame.classList.add('extinguished');
+    if (flame && !flame.classList.contains('extinguished')) {
+      flame.classList.add('extinguished');
+      const smoke = document.getElementById(`smoke-${i}`);
+      if (smoke) setTimeout(() => smoke.classList.add('show'), i * 90);
+    }
   }
+  if (navigator.vibrate) navigator.vibrate([50, 50, 110]);
 
   // Celebratory confetti burst
   launchConfetti();
@@ -402,6 +471,8 @@ function resetCake() {
   for (let i = 1; i <= 7; i++) {
     const flame = document.getElementById(`flame-${i}`);
     if (flame) flame.classList.remove('extinguished');
+    const smoke = document.getElementById(`smoke-${i}`);
+    if (smoke) smoke.classList.remove('show');
   }
 
   const archText = document.getElementById('cake-arch-text');
@@ -502,6 +573,8 @@ function renderLetterInstant() {
   });
   const existingCursor = document.getElementById('letter-typing-cursor');
   if (existingCursor) existingCursor.remove();
+  const sig = document.getElementById('letter-signature-el');
+  if (sig) sig.classList.add('show');
 }
 
 function skipLetterTypewriter() {
@@ -539,6 +612,8 @@ function startLetterTypewriter() {
 
     if (secIndex >= LETTER_SECTIONS.length) {
       isLetterTyping = false;
+      const sig = document.getElementById('letter-signature-el');
+      if (sig) sig.classList.add('show');
       setTimeout(() => {
         if (cursorEl && cursorEl.parentNode) {
           cursorEl.style.transition = 'opacity 0.6s ease';
@@ -580,20 +655,43 @@ function startLetterTypewriter() {
   letterTypewriterTimer = setTimeout(typeNextChar, 380);
 }
 
+let envelopeOpened = false;
 function openLetterModal() {
   launchConfetti();
   const modal = document.getElementById('letter-modal');
   if (modal) {
     modal.classList.remove('hidden');
-    const card = modal.querySelector('.letter-card-container');
+    // Reset to the sealed envelope every time the letter gift is opened
+    envelopeOpened = false;
+    const stage = document.getElementById('envelope-stage');
+    const env = document.getElementById('envelope');
+    const card = document.getElementById('letter-card');
+    const sig = document.getElementById('letter-signature-el');
+    if (stage) stage.classList.remove('opened', 'gone');
+    if (env) env.classList.remove('open');
+    if (card) card.classList.add('letter-card-waiting');
+    if (sig) sig.classList.remove('show');
+  }
+}
+function openEnvelope() {
+  if (envelopeOpened) return;
+  envelopeOpened = true;
+  const stage = document.getElementById('envelope-stage');
+  const env = document.getElementById('envelope');
+  const card = document.getElementById('letter-card');
+  if (env) env.classList.add('open');
+  if (navigator.vibrate) navigator.vibrate([35, 40, 70]);
+  launchConfetti();
+  setTimeout(() => { if (stage) stage.classList.add('opened'); }, 1050);
+  setTimeout(() => {
+    if (stage) stage.classList.add('gone');
     if (card) {
-      card.classList.remove('animate-letter');
+      card.classList.remove('letter-card-waiting', 'animate-letter');
       void card.offsetWidth;
       card.classList.add('animate-letter');
     }
-    // Launch dynamic live typewriter typing
     startLetterTypewriter();
-  }
+  }, 1600);
 }
 
 function closeLetterModal() {
@@ -631,6 +729,14 @@ window.addEventListener('keydown', (e) => {
       makeCakeWish();
       return;
     }
+  }
+
+  const lightbox = document.getElementById('photo-lightbox');
+  if (lightbox && !lightbox.classList.contains('hidden')) {
+    if (e.key === 'Escape') closePhotoLightbox();
+    else if (e.key === 'ArrowRight') stepPhotoLightbox(1);
+    else if (e.key === 'ArrowLeft') stepPhotoLightbox(-1);
+    return;
   }
 
   const memModal = document.getElementById('memories-modal');
@@ -747,7 +853,7 @@ function triggerMidnight() {
 /* ─── CONFETTI SYSTEM ─── */
 function launchConfetti() {
   const colors = ['#ff6b9d','#ffd700','#ff4db8','#00bcd4','#69f0ae','#ff5722'];
-  const confettiCount = window.innerWidth < 768 ? 18 : 40;
+  const confettiCount = window.innerWidth < 768 ? 14 : 40;
   for (let i = 0; i < confettiCount; i++) {
     const c = document.createElement('div');
     c.className = 'confetti-piece';
