@@ -1829,8 +1829,8 @@ html, body { height: 100dvh; }
 @media (max-width: 768px) {
   /* Page 2 passcode: whole keypad visible without scrolling */
   .quiz-card { height: 100dvh; overflow: hidden; }
-  .quiz-visual-side { flex: 0 0 33dvh; padding: 10px; }
-  .rosette-cameo { width: min(54vw, 29dvh); }
+  .quiz-visual-side { flex: 0 0 30dvh; padding: 10px; }
+  .rosette-cameo { width: min(50vw, 26dvh); }
   .quiz-input-side { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
   .passcode-container { padding: 4px 8px; }
   .passcode-header { margin-bottom: 8px; }
