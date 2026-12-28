@@ -41,7 +41,7 @@
   for (let i = 0; i < count; i++) {
     const d = document.createElement('span');
     d.className = 'gold-dust-dot';
-    const sz = Math.random() * 5 + 3;
+    const sz = Math.random() * 6 + 4;
     d.style.cssText = `width:${sz}px;height:${sz}px;left:${8 + Math.random()*84}%;top:${6 + Math.random()*82}%;--gd-d:${5 + Math.random()*5}s;--gd-delay:-${Math.random()*7}s;`;
     wrap.appendChild(d);
   }
