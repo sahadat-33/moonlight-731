@@ -2274,3 +2274,4 @@ html,body{ background:#f3e3c2; }
 .clock-svg circle:nth-of-type(2){ fill:#1e031a; }
 .plate-tag{ color:#f7c8d8; } .digital-time{ color:#fff6ec; text-shadow:0 0 22px rgba(255,215,0,.35); }
 .plate-hint{ color:#e8c9a8; }
+.j-hero-title{ font-style:italic; }
