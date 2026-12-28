@@ -1948,3 +1948,49 @@ html, body { height: 100dvh; }
 .film-caption { font-family: 'Poppins', sans-serif; color: #f5deb3; text-align: center; font-size: 0.98rem; }
 
 .gift-toast.hidden { display: none; }
+
+/* ═══ MIDNIGHT ROMANTIC PREMIUM (style proof: pages 1,2,4,7) ═══ */
+:root{
+  --night:#14060f; --plum:#2b1020; --plum2:#3d1630;
+  --blush:#f7c8d8; --rose:#e75480; --gold:#d4a017; --gold2:#ffd700; --cream:#fff6ec;
+  --serif:'Cormorant Garamond','Playfair Display',serif;
+}
+body::after{ /* film grain */
+  content:''; position:fixed; inset:0; z-index:500; pointer-events:none; opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+/* Page 1 */
+.clock-plate{ background:rgba(20,6,15,.55); backdrop-filter:blur(10px); border:1px solid rgba(212,160,23,.55); border-radius:18px; padding:12px 30px; }
+.plate-tag{ font-family:var(--serif); font-style:italic; font-size:1.05rem; letter-spacing:.14em; text-transform:none; color:var(--blush); }
+.plate-hint{ font-family:var(--serif); font-style:italic; font-size:.95rem; letter-spacing:.06em; color:#e8c9a8; }
+/* Page 2 passcode */
+.quiz-visual-side{ background:radial-gradient(ellipse at 50% 38%,var(--plum2) 0%,var(--plum) 55%,var(--night) 100%); }
+.rosette-petals{ fill:#5b2347; } .rosette-ring-outer{ fill:#2b1020; } .rosette-ring-inner{ stroke:var(--gold); }
+.shinchan-box{ border:2px solid rgba(212,160,23,.7); background:#fff8f0; box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 40px rgba(231,84,128,.25); }
+.quiz-input-side{ background:linear-gradient(165deg,#24101f 0%,var(--night) 100%); box-shadow:none; }
+#quiz-title{ font-family:var(--serif); font-style:italic; font-weight:600; font-size:clamp(1.9rem,6vw,2.4rem); color:var(--cream); }
+#quiz-text{ font-family:var(--serif); font-style:italic; font-size:1.08rem; color:var(--blush); }
+.passcode-box{ background:rgba(255,246,236,.07); border:1.5px solid rgba(212,160,23,.55); color:var(--cream); backdrop-filter:blur(6px); }
+.passcode-box.active{ background:rgba(255,215,0,.14); border-color:var(--gold2); box-shadow:0 0 18px rgba(255,215,0,.5); }
+.key-btn{ background:rgba(255,246,236,.06); border:1.5px solid rgba(247,200,216,.35); color:var(--cream); box-shadow:0 8px 22px rgba(0,0,0,.4); backdrop-filter:blur(8px); font-family:var(--serif); font-size:1.5rem; }
+.key-btn span{ border-bottom-color:rgba(212,160,23,.6); }
+.key-btn:hover{ background:rgba(255,246,236,.12); }
+.key-action{ color:var(--blush); background:rgba(231,84,128,.12); }
+.key-submit{ color:var(--gold2); background:rgba(212,160,23,.14); border-color:rgba(212,160,23,.6); }
+/* Page 4 surprise */
+.gingham-stage{ background:radial-gradient(ellipse at 50% 30%,var(--plum2) 0%,var(--plum) 55%,var(--night) 100%); }
+.surprise-paper-card{ background:rgba(255,246,236,.045); backdrop-filter:blur(14px); border:1.5px solid rgba(212,160,23,.5); box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,246,236,.14); }
+.arched-text{ font-family:var(--serif); font-style:italic; font-weight:600; fill:var(--cream); letter-spacing:.01em; }
+.prompt-text{ font-family:var(--serif); font-style:italic; font-weight:500; color:var(--blush); font-size:clamp(1.35rem,5vw,1.8rem); }
+.dance-gif-wrap img{ border-radius:999px 999px 26px 26px; border:2px solid rgba(212,160,23,.65); box-shadow:0 22px 54px rgba(0,0,0,.55),0 0 46px rgba(231,84,128,.28); background:#fff8f0; }
+.pill-btn{ background:linear-gradient(135deg,#c2185b,#e75480); border:1.5px solid rgba(212,160,23,.75); box-shadow:0 12px 32px rgba(194,24,91,.45); }
+.btn-label{ font-family:var(--serif); font-style:italic; font-weight:600; border-bottom:2px solid rgba(255,215,0,.8); }
+.card-bg-star{ color:var(--gold) !important; opacity:.75; }
+/* Page 7 gifts */
+#gift-screen{ background:radial-gradient(ellipse at 50% 28%,var(--plum2) 0%,var(--plum) 55%,var(--night) 100%); }
+.gift-bg-star{ color:var(--gold) !important; opacity:.7; }
+.gift-progress{ background:rgba(255,246,236,.07); border:1.5px solid rgba(212,160,23,.55); color:var(--cream); backdrop-filter:blur(8px); font-family:var(--serif); font-style:italic; font-size:1.05rem; }
+.box-label{ background:rgba(20,6,15,.55); border:1.5px solid rgba(247,200,216,.4); color:var(--cream); backdrop-filter:blur(8px); font-family:var(--serif); font-style:italic; font-weight:600; font-size:1.12rem; padding:3px 16px; }
+.film-box .box-label{ background:rgba(212,160,23,.16); border-color:rgba(212,160,23,.8); color:var(--gold2); }
+.mystery-title{ font-family:var(--serif); font-style:italic; font-weight:600; color:var(--cream); text-shadow:0 2px 18px rgba(0,0,0,.5); }
+.mystery-subtitle{ font-family:var(--serif); font-style:italic; font-weight:500; color:var(--blush); }
