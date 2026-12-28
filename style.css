@@ -1821,3 +1821,34 @@ body.is-paused *, body.is-paused *::before, body.is-paused *::after {
 .gift-modal.hidden .cake-card-container { transform: translateY(26px) scale(.97); opacity: 0; }
 button { -webkit-tap-highlight-color: transparent; }
 button:active { transform: scale(.96); }
+
+/* ─── MOBILE FIT FIX: use visible viewport (dvh) so browser bars never cut content ─── */
+html, body { height: 100dvh; }
+#quiz-screen, #surprise-screen, .gingham-stage,
+#curtain-left, #curtain-right { height: 100dvh; }
+@media (max-width: 768px) {
+  /* Page 2 passcode: whole keypad visible without scrolling */
+  .quiz-card { height: 100dvh; overflow: hidden; }
+  .quiz-visual-side { flex: 0 0 33dvh; padding: 10px; }
+  .rosette-cameo { width: min(54vw, 29dvh); }
+  .quiz-input-side { padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .passcode-container { padding: 4px 8px; }
+  .passcode-header { margin-bottom: 8px; }
+  #quiz-title { font-size: 1.45rem; }
+  .passcode-boxes-wrap { margin: 4px 0 12px; }
+  .passcode-box { width: 42px; height: 44px; }
+  .keypad { grid-template-columns: repeat(3, 48px); gap: 8px 16px; }
+  .key-btn { width: 48px; height: 48px; }
+  /* Pages 4-6 surprise: YES/NO buttons always visible */
+  .gingham-stage { padding: 10px; }
+  .surprise-paper-card { padding: 10px 14px calc(12px + env(safe-area-inset-bottom)); border-radius: 30px; }
+  .curved-title-wrap { max-height: 11dvh; }
+  .dance-gif-wrap { max-height: 40dvh; }
+  .prompt-text { font-size: 1.3rem; margin: 2px 0 6px; }
+  .surprise-btn-group { padding-bottom: 4px; gap: 20px; }
+  .pill-btn { padding: 8px 34px; min-width: 128px; }
+  .btn-label { font-size: 1.45rem; }
+  /* Modals fit the visible screen too */
+  .memories-board-container { height: 92dvh; }
+  .letter-card-container { max-height: 92dvh; }
+}
