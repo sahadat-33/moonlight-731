@@ -261,7 +261,7 @@ html, body {
   filter: drop-shadow(0 18px 24px rgba(0,0,0,0.8));
 }
 .clock-dial-wrap {
-  position: relative; width: clamp(220px, 26vw, 290px); height: clamp(220px, 26vw, 290px);
+  position: relative; width: clamp(270px, 74vw, 370px); height: clamp(270px, 74vw, 370px);
   border-radius: 50%;
   background: radial-gradient(circle at 40% 35%, #380829 0%, #1c0216 65%, #0d000c 100%);
   box-shadow: inset 0 0 30px rgba(0,0,0,0.9), 0 0 0 6px #8b6508, 0 0 0 9px #ffd700, 0 0 0 13px #5c4000, 0 12px 35px rgba(0,0,0,0.85);
@@ -1681,3 +1681,143 @@ html, body {
 body.is-paused *, body.is-paused *::before, body.is-paused *::after {
   animation-play-state: paused !important;
 }
+
+/* ─── PAGE 1 BEAUTY: spotlight, gold dust, plate ─── */
+.stage-spotlight {
+  position: absolute; left: 50%; top: 46%; transform: translate(-50%,-50%);
+  width: min(150vw, 900px); height: min(130vh, 900px); pointer-events: none; z-index: -1;
+  background:
+    radial-gradient(ellipse 42% 34% at 50% 42%, rgba(255,214,120,0.42) 0%, rgba(255,180,90,0.16) 45%, transparent 72%),
+    radial-gradient(ellipse 90% 80% at 50% 50%, transparent 55%, rgba(0,0,0,0.55) 100%);
+}
+#gold-dust { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.gold-dust-dot {
+  position: absolute; border-radius: 50%;
+  background: radial-gradient(circle, #fff3c4 0%, #ffd700 55%, transparent 75%);
+  opacity: 0; animation: goldDustFloat var(--gd-d,7s) ease-in-out infinite var(--gd-delay,0s);
+  will-change: transform, opacity;
+}
+@keyframes goldDustFloat {
+  0% { transform: translateY(14px) scale(.7); opacity: 0; }
+  25% { opacity: .95; }
+  70% { opacity: .55; }
+  100% { transform: translateY(-46px) translateX(10px) scale(1.15); opacity: 0; }
+}
+.clock-housing { position: relative; z-index: 1; }
+.plate-for {
+  margin-top: 5px; font-family: 'Playfair Display', serif; font-style: italic;
+  font-size: 1.02rem; letter-spacing: .14em; color: #ffd98a;
+  text-shadow: 0 0 10px rgba(255,190,80,.65);
+}
+.digital-time { font-size: clamp(1.9rem, 8vw, 2.7rem); }
+
+/* ─── PAGE 8 BEAUTY: photo lightbox ─── */
+.photo-lightbox {
+  position: fixed; inset: 0; z-index: 140; display: flex; align-items: center; justify-content: center;
+  background: rgba(35, 8, 28, 0.86); padding: 18px; box-sizing: border-box;
+  opacity: 1; transition: opacity .3s ease;
+}
+.photo-lightbox.hidden { opacity: 0; pointer-events: none; }
+.lightbox-polaroid {
+  margin: 0; background: #fffdf8; border-radius: 10px; padding: 14px 14px 10px;
+  box-shadow: 0 30px 70px rgba(0,0,0,.55); transform: rotate(-1.2deg);
+  max-width: min(92vw, 520px); animation: lightboxPop .38s cubic-bezier(.34,1.45,.64,1);
+}
+@keyframes lightboxPop { 0% { transform: rotate(-4deg) scale(.82); opacity: 0; } 100% { transform: rotate(-1.2deg) scale(1); opacity: 1; } }
+.lightbox-polaroid img { display: block; width: 100%; max-height: 68vh; object-fit: cover; border-radius: 6px; }
+.lightbox-polaroid figcaption {
+  text-align: center; padding: 12px 6px 6px;
+  font-family: 'Chewy', 'Fredoka', cursive; font-size: 1.25rem; color: #8a1538;
+}
+.lightbox-close {
+  position: absolute; top: 16px; right: 16px; width: 42px; height: 42px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.7); background: rgba(255,255,255,.14); color: #fff;
+  font-size: 1.05rem; cursor: pointer; z-index: 2;
+}
+.lightbox-nav {
+  position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%;
+  border: 2px solid rgba(255,255,255,.65); background: rgba(255,255,255,.16); color: #fff;
+  font-size: 1.15rem; cursor: pointer; z-index: 2;
+}
+.lightbox-prev { left: 12px; } .lightbox-next { right: 12px; }
+.hanging-polaroid-item { cursor: pointer; }
+
+/* ─── PAGES 9-10 BEAUTY: candle smoke wisps ─── */
+.smoke-wisp { opacity: 0; pointer-events: none; }
+.smoke-wisp path { stroke-dasharray: 90; stroke-dashoffset: 90; }
+.smoke-wisp.show { opacity: 1; }
+.smoke-wisp.show path { animation: smokeRise 2.6s ease-out forwards; }
+@keyframes smokeRise {
+  0% { stroke-dashoffset: 90; opacity: 0; transform: translateY(0); }
+  18% { opacity: .85; }
+  100% { stroke-dashoffset: 0; opacity: 0; transform: translateY(-16px); }
+}
+
+/* ─── PAGE 11 BEAUTY: envelope, wax seal, signature ─── */
+.envelope-stage {
+  position: relative; z-index: 6; display: flex; flex-direction: column; align-items: center; gap: 26px;
+  cursor: pointer; padding: 20px; transition: opacity .55s ease, transform .55s ease;
+}
+.envelope-stage.opened { opacity: 0; transform: translateY(-26px) scale(.94); pointer-events: none; }
+.envelope-stage.gone { display: none; }
+.envelope {
+  position: relative; width: min(78vw, 340px); aspect-ratio: 340 / 225;
+  filter: drop-shadow(0 26px 42px rgba(35,12,50,.45));
+  animation: envelopeFloat 3.2s ease-in-out infinite alternate;
+}
+@keyframes envelopeFloat { 0% { transform: translateY(0) rotate(-1deg); } 100% { transform: translateY(-9px) rotate(1deg); } }
+.envelope-body {
+  position: absolute; inset: 0; border-radius: 14px; overflow: hidden;
+  background:
+    linear-gradient(115deg, transparent 49.4%, rgba(120,80,150,.28) 50%, transparent 50.6%),
+    linear-gradient(-115deg, transparent 49.4%, rgba(120,80,150,.28) 50%, transparent 50.6%),
+    linear-gradient(160deg, #fdf6ec 0%, #f6e8d8 55%, #eeddc6 100%);
+  border: 2px solid rgba(150,110,90,.35);
+}
+.envelope-flap {
+  position: absolute; left: 0; right: 0; top: 0; height: 54%; z-index: 3;
+  background: linear-gradient(180deg, #f3e3cf 0%, #e8d2b4 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center; transition: transform .8s cubic-bezier(.6,0,.3,1);
+  border-bottom: 2px solid rgba(150,110,90,.3);
+}
+.envelope.open .envelope-flap { transform: rotateX(178deg); z-index: 1; }
+.envelope-letter-peek {
+  position: absolute; left: 8%; right: 8%; top: 12%; height: 76%; z-index: 2;
+  background: #fffdf6; border-radius: 8px; display: flex; align-items: flex-start; justify-content: center;
+  padding-top: 10px; font-size: 1.6rem; box-shadow: 0 6px 18px rgba(90,60,40,.22);
+  transition: transform .9s cubic-bezier(.34,1.3,.64,1) .35s;
+}
+.envelope.open .envelope-letter-peek { transform: translateY(-46%); }
+.wax-seal {
+  position: absolute; left: 50%; top: 47%; transform: translate(-50%,-50%); z-index: 4;
+  width: 64px; height: 64px; border-radius: 47% 53% 52% 48% / 52% 47% 53% 48%;
+  background: radial-gradient(circle at 35% 30%, #d94f6a 0%, #a4133c 55%, #7c0d2e 100%);
+  color: #ffe3ec; display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.7rem;
+  box-shadow: 0 8px 20px rgba(90,10,40,.5), inset 0 0 0 3px rgba(255,220,230,.35);
+  transition: opacity .4s ease, transform .4s ease;
+}
+.envelope.open .wax-seal { opacity: 0; transform: translate(-50%,-50%) scale(1.5); }
+.envelope-caption {
+  font-family: 'Chewy', 'Fredoka', cursive; font-size: clamp(1.25rem, 5.5vw, 1.6rem);
+  color: #fff7ee; text-shadow: 0 3px 14px rgba(60,30,90,.55); letter-spacing: .02em;
+}
+.letter-card-waiting { display: none !important; }
+.letter-signature {
+  font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.18rem;
+  color: #7c2d52; margin-top: 4px; opacity: 0; transform: translateY(8px);
+  transition: opacity .8s ease, transform .8s ease;
+}
+.letter-signature.show { opacity: 1; transform: translateY(0); }
+
+/* ─── FEEL: smooth page transitions ─── */
+#surprise-screen, #gift-screen { transition: opacity .55s ease, transform .55s ease; }
+#surprise-screen.hidden-screen, #gift-screen.hidden-screen { transform: scale(.985); }
+#surprise-screen.show-screen, #gift-screen.show-screen { transform: scale(1); }
+.gift-modal .memories-board-container,
+.gift-modal .cake-card-container { transition: transform .45s cubic-bezier(.34,1.3,.64,1), opacity .35s ease; }
+.gift-modal.hidden .memories-board-container,
+.gift-modal.hidden .cake-card-container { transform: translateY(26px) scale(.97); opacity: 0; }
+button { -webkit-tap-highlight-color: transparent; }
+button:active { transform: scale(.96); }

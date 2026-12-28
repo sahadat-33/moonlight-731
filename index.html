@@ -413,9 +413,21 @@
 
         <!-- Footer Hint -->
         <div class="clothesline-footer-hint">
-          <span>🌸 Tap any photo to see it sway, or use ❮ ❯ arrows to view all memories 🌸</span>
+          <span>🌸 Tap any photo to see it big, or use ❮ ❯ arrows to view all memories 🌸</span>
         </div>
       </div>
+    </div>
+
+
+    <!-- Photo Lightbox (tap a memory photo to enlarge) -->
+    <div id="photo-lightbox" class="photo-lightbox hidden" onclick="handleLightboxClick(event)">
+      <button class="lightbox-close" onclick="closePhotoLightbox()" title="Close">✕</button>
+      <button class="lightbox-nav lightbox-prev" onclick="stepPhotoLightbox(-1, event)" title="Previous photo">❮</button>
+      <figure class="lightbox-polaroid">
+        <img id="lightbox-img" src="" alt="Memory photo" />
+        <figcaption id="lightbox-caption"></figcaption>
+      </figure>
+      <button class="lightbox-nav lightbox-next" onclick="stepPhotoLightbox(1, event)" title="Next photo">❯</button>
     </div>
 
     <!-- Special Box 2: Make A Wish - Interactive Cake Cutting Modal (Exact Match to User Reference) -->
@@ -609,13 +621,13 @@
 
               <!-- === 7 RED CANDLES (Optimized via SVG defs) === -->
               <g class="candles-row-group">
-                <g class="candle-item" id="candle-1" onclick="blowCandle(1, event)" transform="translate(320, 168)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="flame-wrap" id="flame-1"><use href="#candle-flame-asset"/></g></g></g>
-                <g class="candle-item" id="candle-2" onclick="blowCandle(2, event)" transform="translate(365, 164)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="flame-wrap" id="flame-2"><use href="#candle-flame-asset"/></g></g></g>
-                <g class="candle-item" id="candle-3" onclick="blowCandle(3, event)" transform="translate(410, 161)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="flame-wrap" id="flame-3"><use href="#candle-flame-asset"/></g></g></g>
-                <g class="candle-item" id="candle-4" onclick="blowCandle(4, event)" transform="translate(450, 159)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="flame-wrap" id="flame-4"><use href="#candle-flame-asset"/></g></g></g>
-                <g class="candle-item" id="candle-5" onclick="blowCandle(5, event)" transform="translate(495, 161)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="flame-wrap" id="flame-5"><use href="#candle-flame-asset"/></g></g></g>
-                <g class="candle-item" id="candle-6" onclick="blowCandle(6, event)" transform="translate(535, 164)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="flame-wrap" id="flame-6"><use href="#candle-flame-asset"/></g></g></g>
-                <g class="candle-item" id="candle-7" onclick="blowCandle(7, event)" transform="translate(580, 168)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="flame-wrap" id="flame-7"><use href="#candle-flame-asset"/></g></g></g>
+                <g class="candle-item" id="candle-1" onclick="blowCandle(1, event)" transform="translate(320, 168)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="smoke-wisp" id="smoke-1"><path d="M0,-24 C -7,-36 7,-44 0,-58 C -6,-70 5,-78 1,-92" fill="none" stroke="rgba(120,120,135,0.75)" stroke-width="3.2" stroke-linecap="round"/></g><g class="flame-wrap" id="flame-1"><use href="#candle-flame-asset"/></g></g></g>
+                <g class="candle-item" id="candle-2" onclick="blowCandle(2, event)" transform="translate(365, 164)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="smoke-wisp" id="smoke-2"><path d="M0,-24 C -7,-36 7,-44 0,-58 C -6,-70 5,-78 1,-92" fill="none" stroke="rgba(120,120,135,0.75)" stroke-width="3.2" stroke-linecap="round"/></g><g class="flame-wrap" id="flame-2"><use href="#candle-flame-asset"/></g></g></g>
+                <g class="candle-item" id="candle-3" onclick="blowCandle(3, event)" transform="translate(410, 161)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="smoke-wisp" id="smoke-3"><path d="M0,-24 C -7,-36 7,-44 0,-58 C -6,-70 5,-78 1,-92" fill="none" stroke="rgba(120,120,135,0.75)" stroke-width="3.2" stroke-linecap="round"/></g><g class="flame-wrap" id="flame-3"><use href="#candle-flame-asset"/></g></g></g>
+                <g class="candle-item" id="candle-4" onclick="blowCandle(4, event)" transform="translate(450, 159)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="smoke-wisp" id="smoke-4"><path d="M0,-24 C -7,-36 7,-44 0,-58 C -6,-70 5,-78 1,-92" fill="none" stroke="rgba(120,120,135,0.75)" stroke-width="3.2" stroke-linecap="round"/></g><g class="flame-wrap" id="flame-4"><use href="#candle-flame-asset"/></g></g></g>
+                <g class="candle-item" id="candle-5" onclick="blowCandle(5, event)" transform="translate(495, 161)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="smoke-wisp" id="smoke-5"><path d="M0,-24 C -7,-36 7,-44 0,-58 C -6,-70 5,-78 1,-92" fill="none" stroke="rgba(120,120,135,0.75)" stroke-width="3.2" stroke-linecap="round"/></g><g class="flame-wrap" id="flame-5"><use href="#candle-flame-asset"/></g></g></g>
+                <g class="candle-item" id="candle-6" onclick="blowCandle(6, event)" transform="translate(535, 164)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="smoke-wisp" id="smoke-6"><path d="M0,-24 C -7,-36 7,-44 0,-58 C -6,-70 5,-78 1,-92" fill="none" stroke="rgba(120,120,135,0.75)" stroke-width="3.2" stroke-linecap="round"/></g><g class="flame-wrap" id="flame-6"><use href="#candle-flame-asset"/></g></g></g>
+                <g class="candle-item" id="candle-7" onclick="blowCandle(7, event)" transform="translate(580, 168)"><use href="#candle-stick-asset"/><g transform="translate(0, -10)"><g class="smoke-wisp" id="smoke-7"><path d="M0,-24 C -7,-36 7,-44 0,-58 C -6,-70 5,-78 1,-92" fill="none" stroke="rgba(120,120,135,0.75)" stroke-width="3.2" stroke-linecap="round"/></g><g class="flame-wrap" id="flame-7"><use href="#candle-flame-asset"/></g></g></g>
               </g>
 
               <!-- === SHINCHAN WITH BALLOONS ON THE RIGHT (Exact Reference) === -->
@@ -729,8 +741,20 @@
       <!-- Top Right "back" Button (Matching Screenshot) -->
       <button class="letter-back-btn" onclick="closeLetterModal()" title="Back to gifts">back</button>
 
+
+      <!-- Envelope intro: tap the wax seal to open the letter -->
+      <div id="envelope-stage" class="envelope-stage" onclick="openEnvelope()">
+        <div class="envelope" id="envelope">
+          <div class="envelope-letter-peek">💌</div>
+          <div class="envelope-body"></div>
+          <div class="envelope-flap"></div>
+          <div class="wax-seal">S</div>
+        </div>
+        <div class="envelope-caption">For Somu — tap to open 💌</div>
+      </div>
+
       <!-- Letter Content Container (2-Column Landscape Card) -->
-      <div class="letter-card-container animate-letter">
+      <div class="letter-card-container animate-letter letter-card-waiting" id="letter-card">
         <!-- Left Side: Tilted Checkered Photo Frame with Purple Ribbon Bow -->
         <div class="letter-photo-column">
           <div class="letter-polaroid-frame">
@@ -800,6 +824,7 @@
             <p class="letter-para letter-closing" id="letter-closing-el">
               Happy birthday, my love. I love you more than you know. 🫶🏻🎂❤️
             </p>
+            <p class="letter-signature" id="letter-signature-el">— Yours, Sahu 💖</p>
           </div>
         </div>
       </div>
@@ -823,6 +848,8 @@
 
   <!-- Stage Clock (Initial Screen) -->
   <div id="countdown-wrap">
+    <div class="stage-spotlight" aria-hidden="true"></div>
+    <div id="gold-dust" aria-hidden="true"></div>
     <div class="clock-housing">
       <div class="clock-dial-wrap">
         <svg class="clock-svg" viewBox="0 0 280 280">
@@ -842,7 +869,8 @@
       <div class="clock-plate">
         <div class="plate-tag">✦ BIRTHDAY COUNTDOWN ✦</div>
         <div class="digital-time"><span id="dd-group"><span id="dd">00</span><span class="colon">:</span></span><span id="hh">00</span><span class="colon">:</span><span id="mm">00</span><span class="colon">:</span><span id="ss">00</span></div>
-        <div class="plate-hint">Until 10 January 2027</div>
+        <div class="plate-hint">Days : Hours : Minutes : Seconds</div>
+        <div class="plate-for">✦ For Somu ✦</div>
       </div>
     </div>
   </div>
