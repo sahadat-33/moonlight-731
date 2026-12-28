@@ -503,19 +503,51 @@ const MYSTERY_GIFTS = {
   }
 };
 
+const openedGifts = new Set();
+function markGiftOpened(boxNum) {
+  const wasLocked = !filmUnlocked();
+  openedGifts.add(boxNum);
+  const el = document.getElementById('gift-box-' + boxNum);
+  if (el) el.classList.add('opened');
+  const prog = document.getElementById('gift-progress');
+  if (prog) prog.textContent = openedGifts.size + '/5 opened';
+  if (wasLocked && filmUnlocked()) {
+    const film = document.getElementById('gift-box-5');
+    if (film) film.classList.remove('locked');
+    const lock = document.getElementById('film-lock');
+    if (lock) lock.textContent = '✨';
+    launchConfetti();
+    showGiftToast('🎬 Final Surprise Unlocked!');
+    if (navigator.vibrate) navigator.vibrate([60, 60, 140]);
+  }
+}
+function filmUnlocked() {
+  return window.__bypassUsed || [1, 2, 3, 4].every(n => openedGifts.has(n));
+}
+let giftToastTimer = null;
+function showGiftToast(msg) {
+  const toast = document.getElementById('gift-toast');
+  if (!toast) return;
+  toast.textContent = msg;
+  toast.classList.remove('hidden');
+  clearTimeout(giftToastTimer);
+  giftToastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+}
+
 function openMysteryBox(boxNum) {
-  if (boxNum === 1) {
-    openMemoriesModal();
+  if (boxNum === 5 && !filmUnlocked()) {
+    showGiftToast('🔒 Open the other 4 gifts first!');
+    const film = document.getElementById('gift-box-5');
+    if (film) { film.classList.remove('shake-box'); void film.offsetWidth; film.classList.add('shake-box'); }
+    if (navigator.vibrate) navigator.vibrate(120);
     return;
   }
-  if (boxNum === 2) {
-    openCakeModal();
-    return;
-  }
-  if (boxNum === 3) {
-    openLetterModal();
-    return;
-  }
+  markGiftOpened(boxNum);
+  if (boxNum === 1) { openMemoriesModal(); return; }
+  if (boxNum === 2) { openCakeModal(); return; }
+  if (boxNum === 3) { openLetterModal(); return; }
+  if (boxNum === 4) { openFlipbookModal(); return; }
+  if (boxNum === 5) { openFilmModal(); return; }
 
   launchConfetti();
   const gift = MYSTERY_GIFTS[boxNum] || MYSTERY_GIFTS[3];
@@ -835,6 +867,7 @@ function showAfterBirthday() {
 
 /* ─── TEMPORARY BYPASS (REMOVE LATER) ─── */
 function bypassToPasscode() {
+  window.__bypassUsed = true; // testing: also unlocks the film box
   if (countdownTimer) clearInterval(countdownTimer);
   const btn = document.getElementById('bypass-btn');
   if (btn) btn.style.display = 'none';
@@ -893,3 +926,73 @@ document.addEventListener('visibilitychange', () => {
 /* ─── START ON LOAD ─── */
 startCountdown();
 
+
+/* ─── PAGE 12 FLIPBOOK (demo pages — replace FLIPBOOK_PAGES with real Canva export) ─── */
+const FLIPBOOK_PAGES = [
+  'assets/flip-demo-1.jpg', 'assets/flip-demo-2.jpg', 'assets/flip-demo-3.jpg',
+  'assets/flip-demo-4.jpg', 'assets/flip-demo-5.jpg', 'assets/flip-demo-6.jpg'
+];
+let flipIndex = 0, flipAnimating = false;
+function renderFlipPage() {
+  const img = document.getElementById('flip-img');
+  const count = document.getElementById('flipbook-count');
+  if (img) img.src = FLIPBOOK_PAGES[flipIndex];
+  if (count) count.textContent = (flipIndex + 1) + ' / ' + FLIPBOOK_PAGES.length;
+  const next = FLIPBOOK_PAGES[flipIndex + 1];
+  if (next) { const pre = new Image(); pre.src = next; }
+}
+function openFlipbookModal() {
+  const m = document.getElementById('flipbook-modal');
+  if (m) m.classList.remove('hidden');
+  renderFlipPage();
+}
+function closeFlipbookModal() {
+  const m = document.getElementById('flipbook-modal');
+  if (m) m.classList.add('hidden');
+}
+function flipTurn(dir) {
+  const target = flipIndex + dir;
+  if (flipAnimating || target < 0 || target >= FLIPBOOK_PAGES.length) return;
+  flipAnimating = true;
+  const page = document.getElementById('flip-page');
+  if (page) {
+    page.classList.remove('flip-next-anim', 'flip-prev-anim');
+    void page.offsetWidth;
+    page.classList.add(dir > 0 ? 'flip-next-anim' : 'flip-prev-anim');
+  }
+  if (navigator.vibrate) navigator.vibrate(15);
+  setTimeout(() => { flipIndex = target; renderFlipPage(); }, 220);
+  setTimeout(() => { flipAnimating = false; }, 460);
+}
+(function initFlipSwipe() {
+  const stage = document.getElementById('flipbook-stage');
+  if (!stage) return;
+  let startX = null;
+  stage.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+  stage.addEventListener('touchend', e => {
+    if (startX === null) return;
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) flipTurn(dx < 0 ? 1 : -1);
+    startX = null;
+  }, { passive: true });
+})();
+
+/* ─── PAGE 13 FILM (demo clip — replace assets/film-demo.mp4 with the final film) ─── */
+function openFilmModal() {
+  const m = document.getElementById('film-modal');
+  if (m) m.classList.remove('hidden');
+}
+function closeFilmModal() {
+  const v = document.getElementById('film-video');
+  if (v) v.pause();
+  const m = document.getElementById('film-modal');
+  if (m) m.classList.add('hidden');
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const v = document.getElementById('film-video');
+  if (v) v.addEventListener('ended', () => {
+    const cap = document.getElementById('film-caption');
+    if (cap) cap.textContent = 'Happy Birthday, Somu 💖 — Yours, Sahu';
+    launchConfetti();
+  });
+});
