@@ -1105,12 +1105,12 @@ function initJourney() {
   sc.addEventListener('scroll', () => {
     journeyTarget = sc.scrollTop / (sc.scrollHeight - sc.clientHeight);
   }, { passive: true });
-  requestAnimationFrame(journeyLoop);
+  init3D(); requestAnimationFrame(journeyLoop);
 }
 function journeyLoop() {
   journeySmooth += (journeyTarget - journeySmooth) * 0.085;
   if (Math.abs(journeyTarget - journeySmooth) < 0.0004) journeySmooth = journeyTarget;
-  renderJourney(journeySmooth);
+  renderJourney(journeySmooth); render3D(journeySmooth);
   requestAnimationFrame(journeyLoop);
 }
 function renderJourney(p) {
@@ -1175,4 +1175,132 @@ function journeyToGifts() {
   giftEl.classList.remove('hidden-screen');
   giftEl.classList.add('show-screen');
   launchConfetti();
+}
+
+/* ─── REAL 3D GALLERY (Three.js) ─── */
+let j3 = null;
+function init3D() {
+  if (j3 || typeof THREE === 'undefined') return;
+  const canvas = document.getElementById('j-3d');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x070d18);
+  scene.fog = new THREE.Fog(0x070d18, 9, 30);
+  const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 80);
+  camera.position.set(0, 1.7, 13);
+  scene.add(new THREE.AmbientLight(0xaabbdd, 0.95));
+  const gold = new THREE.MeshStandardMaterial({ color: 0xc9a227, metalness: 0.85, roughness: 0.32 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x1a2a44, roughness: 0.95 });
+  // Corridor walls + ceiling
+  const mkWall = (w, h, x, y, z, ry) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), wallMat);
+    m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m;
+  };
+  mkWall(46, 7, -3.1, 3.5, -9, Math.PI / 2);
+  mkWall(46, 7, 3.1, 3.5, -9, -Math.PI / 2);
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 46),
+    new THREE.MeshStandardMaterial({ color: 0x0a1120, roughness: 1 }));
+  ceil.rotation.x = Math.PI / 2; ceil.position.set(0, 6.4, -9); scene.add(ceil);
+  // Gold trim lines converging to arch
+  [-3.05, 3.05].forEach(x => [5.6, 0.25].forEach(y => {
+    const trim = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.05, 46), gold);
+    trim.position.set(x, y, -9); scene.add(trim);
+  }));
+  // Pool floor (semi-transparent over mirrored frames)
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 46),
+    new THREE.MeshStandardMaterial({ color: 0x0a1626, roughness: 0.15, metalness: 0.6, transparent: true, opacity: 0.72 }));
+  pool.rotation.x = -Math.PI / 2; pool.position.set(0, 0, -9); scene.add(pool);
+  // Paintings on both walls + mirrored reflections
+  const loader = new THREE.TextureLoader();
+  const mirrorGroup = new THREE.Group(); scene.add(mirrorGroup);
+  GALLERY_PAINTINGS.forEach((p, i) => {
+    [-1, 1].forEach(side => {
+      const g = new THREE.Group();
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(2.35, 3.0, 0.12), gold);
+      const tex = loader.load(p.src); tex.encoding = THREE.sRGBEncoding;
+      const art = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.76),
+        new THREE.MeshBasicMaterial({ map: tex }));
+      art.position.z = 0.075;
+      const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.5), gold);
+      bar.rotation.z = Math.PI / 2; bar.position.set(0, 1.52, 0.28);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(0.95, 2.4, 24, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xffe2a0, transparent: true, opacity: 0.045,
+          blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+      cone.position.set(0, 0.25, 0.3);
+      const spot = new THREE.PointLight(0xffd98a, 0.85, 7);
+      spot.position.set(0, 1.6, 0.9);
+      g.add(frame, art, bar, cone, spot);
+      g.position.set(side * 2.95, 2.85, 6 - i * 5.2);
+      g.rotation.y = side * -Math.PI / 2;
+      scene.add(g);
+      const mirror = g.clone(true);
+      mirror.scale.y = -1; mirror.position.y = -2.85;
+      mirror.traverse(o => { if (o.isPointLight || (o.geometry && o.geometry.type === 'ConeGeometry')) o.visible = false; if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.3; } });
+      mirrorGroup.add(mirror);
+    });
+  });
+  // Lily pads + lotus on pool
+  const padMat = new THREE.MeshStandardMaterial({ color: 0x1e4d2e, roughness: 0.8 });
+  for (let i = 0; i < 26; i++) {
+    const pad = new THREE.Mesh(new THREE.CircleGeometry(0.16 + Math.random() * 0.22, 18), padMat);
+    pad.rotation.x = -Math.PI / 2;
+    pad.position.set((Math.random() - 0.5) * 6.4, 0.02, 9 - Math.random() * 34);
+    scene.add(pad);
+  }
+  const lotus = new THREE.Group();
+  for (let i = 0; i < 8; i++) {
+    const petal = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 12),
+      new THREE.MeshStandardMaterial({ color: 0xe75480, roughness: 0.55 }));
+    petal.scale.set(0.55, 1.15, 0.28);
+    const a = i / 8 * Math.PI * 2;
+    petal.position.set(Math.cos(a) * 0.3, 0.34, Math.sin(a) * 0.3);
+    petal.rotation.set(Math.sin(a) * 0.55, 0, -Math.cos(a) * 0.55);
+    lotus.add(petal);
+  }
+  lotus.position.set(0, 0.05, -19.5); scene.add(lotus);
+  // Glowing arch painting at far end
+  const archTex = loader.load(GALLERY_PAINTINGS[5].src); archTex.encoding = THREE.sRGBEncoding;
+  const archShape = new THREE.Shape();
+  archShape.moveTo(-1.7, 0); archShape.lineTo(-1.7, 3.4);
+  archShape.absarc(0, 3.4, 1.7, Math.PI, 0, true);
+  archShape.lineTo(1.7, 0); archShape.closePath();
+  const archArt = new THREE.Mesh(new THREE.ShapeGeometry(archShape),
+    new THREE.MeshBasicMaterial({ map: archTex }));
+  const uv = archArt.geometry.attributes.uv;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + 1.7) / 3.4, uv.getY(i) / 5.1);
+  archArt.position.set(0, 0, -24); scene.add(archArt);
+  const archRing = new THREE.Mesh(new THREE.TorusGeometry(1.78, 0.07, 12, 48, Math.PI), gold);
+  archRing.position.set(0, 3.4, -23.9); scene.add(archRing);
+  const archGlow = new THREE.PointLight(0xffe2a0, 1.6, 16);
+  archGlow.position.set(0, 3, -21); scene.add(archGlow);
+  // Dust motes
+  const dustGeo = new THREE.BufferGeometry();
+  const dustPos = new Float32Array(360 * 3);
+  for (let i = 0; i < 360; i++) {
+    dustPos[i * 3] = (Math.random() - 0.5) * 7.6;
+    dustPos[i * 3 + 1] = Math.random() * 5.6 + 0.3;
+    dustPos[i * 3 + 2] = 11 - Math.random() * 36;
+  }
+  dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+  scene.add(new THREE.Points(dustGeo, new THREE.PointsMaterial({
+    color: 0xffe2a0, size: 0.03, transparent: true, opacity: 0.5 })));
+  const resize = () => {
+    const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  };
+  addEventListener('resize', resize); resize();
+  j3 = { renderer, scene, camera, lotus, canvas };
+}
+function render3D(p) {
+  if (!j3) return;
+  const gal = seg(p, 0.20, 0.62);
+  j3.canvas.style.opacity = fade(p, 0.20, 0.26, 0.60, 0.66);
+  j3.camera.position.z = 13 - gal * 31;
+  j3.camera.position.y = 1.7 + Math.sin(gal * Math.PI * 5) * 0.07;
+  j3.camera.lookAt(0, 2.3, j3.camera.position.z - 10);
+  j3.lotus.rotation.y = p * 6;
+  const s = 0.7 + seg(p, 0.5, 0.62) * 1.5;
+  j3.lotus.scale.set(s, s, s);
+  j3.renderer.render(j3.scene, j3.camera);
 }
