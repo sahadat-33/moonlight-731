@@ -549,7 +549,7 @@ const LETTER_SECTIONS = [
   },
   {
     id: 'letter-p2-el',
-    text: "I'm so lucky to have you, and I can't wait to make a million more memories with you. Here's to you, your dreams, and all the happiness you deserve."
+    text: "I'm so lucky to have you, and I can't wait to make a million more memories with you. May Allah bless you, fulfill all your dreams and give all the happiness you deserve."
   },
   {
     id: 'letter-closing-el',
