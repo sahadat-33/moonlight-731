@@ -255,6 +255,10 @@ function handleChoice(choice) {
     return;
   }
 
+  // Page 6 (Excited) hidden for now (2026-12-28): YES goes straight to gift boxes.
+  // To restore page 6, remove the next two lines.
+  handleExcitedChoice();
+  return;
   // When choice === 'yes' -> Show "Are you really excited?" screen with distinct animation
   const archText = document.getElementById('arch-text-path');
   if (archText) {
