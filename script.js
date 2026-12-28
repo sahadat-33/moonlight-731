@@ -1125,6 +1125,7 @@ function renderJourney(p) {
   document.querySelector('.j-door-l').style.transform = `rotateY(${-open * 105}deg)`;
   document.querySelector('.j-door-r').style.transform = `rotateY(${open * 105}deg)`;
   document.querySelector('.j-doorlight').style.opacity = open;
+  const glow=document.querySelector('.j-door-glow'); glow.style.opacity=open; glow.style.transform=`translate(-50%,-50%) scale(${0.4+open*2.6})`;
   // Scene 2 gallery dolly
   const gal = seg(p, 0.20, 0.58);
   $('j-gallery').style.opacity = fade(p, 0.21, 0.27, 0.56, 0.63);
