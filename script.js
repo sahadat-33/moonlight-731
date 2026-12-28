@@ -1102,6 +1102,7 @@ function initJourney() {
        <div class="j-paint-year">${p.date}</div>
        <div class="j-paint-cap"><b>${p.title}</b><br/>${p.note}</div></div>`).join('');
   const sc = document.getElementById('journey-scroll');
+  sc.classList.add('locked'); sc.scrollTop = 0;
   sc.addEventListener('scroll', () => {
     journeyTarget = sc.scrollTop / (sc.scrollHeight - sc.clientHeight);
   }, { passive: true });
@@ -1167,7 +1168,15 @@ function renderJourney(p) {
 }
 function journeyEnter() {
   const sc = document.getElementById('journey-scroll');
-  sc.scrollTo({ top: sc.clientHeight * 1.6, behavior: 'smooth' });
+  const stage = document.getElementById('j-courtyard');
+  if (stage.classList.contains('opening')) return;
+  stage.classList.add('opening');
+  if (navigator.vibrate) navigator.vibrate([40, 40, 90]);
+  setTimeout(() => {
+    sc.classList.remove('locked');
+    const max = sc.scrollHeight - sc.clientHeight;
+    sc.scrollTo({ top: max * 0.24, behavior: 'smooth' });
+  }, 2100);
 }
 function journeyToGifts() {
   document.getElementById('gallery-screen').classList.add('hidden-screen');
