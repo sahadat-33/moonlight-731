@@ -314,7 +314,7 @@ function handleExcitedChoice() {
     const galleryEl = document.getElementById('gallery-screen');
     if (galleryEl) {
       galleryEl.classList.remove('hidden-screen');
-      galleryEl.classList.add('show-screen');
+      galleryEl.classList.add('show-screen'); initJourney();
     }
   }, 400);
 }
@@ -1079,3 +1079,100 @@ function closeGalleryLightbox() {
 }
 
 function galleryGo(i) { galleryIndex = i; renderGallery(); }
+
+/* ─── SALT & LIGHT SCROLL JOURNEY ─── */
+const JOURNEY_CHAPTERS = [
+  { title: 'A first glance', sub: 'Fourth row, and the light changed' },
+  { title: 'The colour of her smile', sub: 'Canvas, rope and a tide coming in' },
+  { title: 'A last swim in light', sub: 'Beyond the arch, her birthday waits' }
+];
+let journeyReady = false, journeyTarget = 0, journeySmooth = 0;
+function seg(p, a, b) { return Math.max(0, Math.min(1, (p - a) / (b - a))); }
+function fade(p, a, b, c, d) { return seg(p, a, b) * (1 - seg(p, c, d)); }
+function initJourney() {
+  if (journeyReady) return; journeyReady = true;
+  const frames = document.getElementById('j-frames');
+  frames.innerHTML = GALLERY_PAINTINGS.slice(0, 4).map((p, i) =>
+    `<div class="j-frame ${i % 2 ? 'j-frame-r' : 'j-frame-l'}" data-i="${i}">
+       <div class="gh-picture-light"></div><img src="${p.src}" alt="" />
+       <div class="j-frame-ref"><img src="${p.src}" alt="" /></div></div>`).join('');
+  const paints = document.getElementById('j-paintings');
+  paints.innerHTML = GALLERY_PAINTINGS.map((p, i) =>
+    `<div class="j-paint" data-i="${i}"><img src="${p.src}" alt="${p.title}" />
+       <div class="j-paint-year">${p.date}</div>
+       <div class="j-paint-cap"><b>${p.title}</b><br/>${p.note}</div></div>`).join('');
+  const sc = document.getElementById('journey-scroll');
+  sc.addEventListener('scroll', () => {
+    journeyTarget = sc.scrollTop / (sc.scrollHeight - sc.clientHeight);
+  }, { passive: true });
+  requestAnimationFrame(journeyLoop);
+}
+function journeyLoop() {
+  journeySmooth += (journeyTarget - journeySmooth) * 0.085;
+  if (Math.abs(journeyTarget - journeySmooth) < 0.0004) journeySmooth = journeyTarget;
+  renderJourney(journeySmooth);
+  requestAnimationFrame(journeyLoop);
+}
+function renderJourney(p) {
+  const $ = id => document.getElementById(id);
+  if (!$('j-courtyard')) return;
+  // Scene 1 courtyard: push-in, title in, doors open, fade through light
+  const push = seg(p, 0, 0.16), open = seg(p, 0.10, 0.20);
+  $('j-courtyard').style.opacity = 1 - seg(p, 0.19, 0.25);
+  $('j-courtyard').style.transform = `scale(${1 + push * 0.55})`;
+  document.querySelector('.j-hero-title').style.opacity = 1 - seg(p, 0.09, 0.14);
+  $('j-enter').style.opacity = 1 - seg(p, 0.09, 0.13);
+  document.querySelector('.j-door-l').style.transform = `rotateY(${-open * 105}deg)`;
+  document.querySelector('.j-door-r').style.transform = `rotateY(${open * 105}deg)`;
+  document.querySelector('.j-doorlight').style.opacity = open;
+  // Scene 2 gallery dolly
+  const gal = seg(p, 0.20, 0.58);
+  $('j-gallery').style.opacity = fade(p, 0.21, 0.27, 0.56, 0.63);
+  document.querySelector('.j-hall-arch').style.transform =
+    `translateX(-50%) scale(${0.45 + gal * 1.05})`;
+  document.querySelectorAll('.j-frame').forEach((el, i) => {
+    const local = gal * 1.35 - i * 0.22;
+    const side = i % 2 ? 1 : -1;
+    const x = side * (34 - local * 30);
+    const sc2 = 0.4 + Math.max(0, local) * 0.75;
+    el.style.transform = `translateX(calc(-50% + ${x}vw)) scale(${sc2}) rotateY(${-side * 26}deg)`;
+    el.style.opacity = local < -0.25 ? 0 : Math.min(1, 1.15 - Math.max(0, local - 0.75) * 2.2);
+  });
+  document.querySelector('.j-lotus').style.transform =
+    `translateX(-50%) scale(${0.4 + seg(p, 0.48, 0.60) * 2.4})`;
+  document.querySelector('.j-lotus').style.opacity = fade(p, 0.46, 0.52, 0.59, 0.64);
+  document.querySelector('.j-step').style.opacity = fade(p, 0.52, 0.56, 0.59, 0.63);
+  const chIdx = Math.min(2, Math.floor(seg(p, 0.27, 0.56) * 3));
+  const ch = JOURNEY_CHAPTERS[chIdx];
+  const chEl = $('j-chapter');
+  if (chEl.dataset.i != chIdx) { chEl.dataset.i = chIdx; chEl.innerHTML = `${ch.title}<span>${ch.sub}</span>`; }
+  chEl.style.opacity = fade(p, 0.27, 0.31, 0.53, 0.58);
+  // Scene 3 painting chapters: full-bleed, giant date, caption, Ken Burns
+  $('j-paintings').style.opacity = fade(p, 0.60, 0.66, 0.90, 0.95);
+  const paintP = seg(p, 0.63, 0.92) * GALLERY_PAINTINGS.length;
+  document.querySelectorAll('.j-paint').forEach((el, i) => {
+    const local = paintP - i;
+    el.style.opacity = Math.max(0, Math.min(1, Math.min(local * 2.2, (1.25 - local) * 2.2)));
+    const img = el.querySelector('img');
+    img.style.transform = `scale(${1.12 - Math.max(0, Math.min(1, local)) * 0.1}) translateX(${(Math.max(0, Math.min(1, local)) - 0.5) * -4}%)`;
+  });
+  // Scene 4 finale
+  $('j-finale').style.opacity = seg(p, 0.92, 0.97);
+  $('j-finale').style.pointerEvents = p > 0.95 ? 'auto' : 'none';
+  // Chrome
+  $('j-progress-fill').style.width = (p * 100) + '%';
+  $('j-marker').textContent = p < 0.2 ? 'I · The doors' : p < 0.6 ? 'II · The gallery' : p < 0.92 ? 'III · Her story' : 'IV · Her birthday';
+  $('j-black').style.opacity = fade(p, 0.185, 0.215, 0.225, 0.26) * 0.85;
+}
+function journeyEnter() {
+  const sc = document.getElementById('journey-scroll');
+  sc.scrollTo({ top: sc.clientHeight * 1.6, behavior: 'smooth' });
+}
+function journeyToGifts() {
+  document.getElementById('gallery-screen').classList.add('hidden-screen');
+  document.getElementById('gallery-screen').classList.remove('show-screen');
+  const giftEl = document.getElementById('gift-screen');
+  giftEl.classList.remove('hidden-screen');
+  giftEl.classList.add('show-screen');
+  launchConfetti();
+}
