@@ -892,7 +892,7 @@ function triggerMidnight() {
 
 /* ─── CONFETTI SYSTEM ─── */
 function launchConfetti() {
-  const colors = ['#ff6b9d','#ffd700','#ff4db8','#00bcd4','#69f0ae','#ff5722'];
+  const colors = ['#e75480','#ffd700','#f7c8d8','#d4a017','#fff6ec','#c2185b'];
   const confettiCount = window.innerWidth < 768 ? 14 : 40;
   for (let i = 0; i < confettiCount; i++) {
     const c = document.createElement('div');
